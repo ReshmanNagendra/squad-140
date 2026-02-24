@@ -30,11 +30,6 @@ export function Home() {
   const userHasCard = cards.some((card) => card.ownerId === user?.uid);
 
   useEffect(() => {
-    if (!db) {
-      setLoading(false);
-      return;
-    }
-
     const q = query(collection(db, "students"), orderBy("createdAt", "desc"));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -57,7 +52,7 @@ export function Home() {
   const handleCreateOrUpdate = async (
     data: Omit<StudentCardType, "id" | "ownerId" | "createdAt">
   ) => {
-    if (!user || !db) return;
+    if (!user) return;
 
     try {
       if (editingCard) {
@@ -83,7 +78,6 @@ export function Home() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!db) return;
     try {
       await deleteDoc(doc(db, "students", id));
       toast.success("Card deleted successfully!");

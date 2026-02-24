@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { motion } from "motion/react";
-import { LogIn, LogOut, User, Loader2 } from "lucide-react";
+import { LogIn, LogOut, User } from "lucide-react";
 import { Button } from "./ui/Button";
 import { auth, googleProvider } from "@/src/firebase/config";
 import { signInWithPopup, signOut } from "firebase/auth";
@@ -9,44 +8,18 @@ import { useAuth } from "@/src/context/AuthContext";
 
 export function Navbar() {
   const { user } = useAuth();
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const handleLogin = async () => {
-    if (!auth || !googleProvider) {
-      toast.error("Firebase is not configured. Please check your environment variables.");
-      return;
-    }
-    
-    if (isLoggingIn) return;
-    
     try {
-      setIsLoggingIn(true);
       await signInWithPopup(auth, googleProvider);
       toast.success("Logged in successfully!");
-    } catch (error: any) {
-      console.error("Login error:", error);
-      
-      if (error.code === 'auth/popup-blocked') {
-        toast.error("Popup blocked by browser. Please allow popups for this site.");
-      } else if (error.code === 'auth/unauthorized-domain') {
-        toast.error(
-          "Domain not authorized. Please add this URL to your Firebase Console > Authentication > Settings > Authorized domains.",
-          { duration: 8000 }
-        );
-      } else if (error.code === 'auth/cancelled-popup-request' || error.code === 'auth/popup-closed-by-user') {
-        // User closed the popup, ignore
-      } else if (error.message?.includes('INTERNAL ASSERTION FAILED')) {
-        // Ignore this specific firebase internal error that happens on popup close
-      } else {
-        toast.error("Failed to log in. Please try again.");
-      }
-    } finally {
-      setIsLoggingIn(false);
+    } catch (error) {
+      toast.error("Failed to log in");
+      console.error(error);
     }
   };
 
   const handleLogout = async () => {
-    if (!auth) return;
     try {
       await signOut(auth);
       toast.success("Logged out successfully!");
@@ -98,13 +71,9 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <Button onClick={handleLogin} disabled={isLoggingIn}>
-              {isLoggingIn ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <LogIn className="mr-2 h-4 w-4" />
-              )}
-              {isLoggingIn ? "Logging in..." : "Login with Google"}
+            <Button onClick={handleLogin}>
+              <LogIn className="mr-2 h-4 w-4" />
+              Login with Google
             </Button>
           )}
         </motion.div>
